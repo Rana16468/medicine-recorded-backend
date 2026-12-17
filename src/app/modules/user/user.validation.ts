@@ -45,8 +45,7 @@ const createAdminAccountZodSchema = z.object({
     phone: z
       .string({
         error: 'Phone number is required',
-      })
-      .min(10, 'Phone number must be at least 10 digits'),
+      }),
 
     password: z
       .string({error:"Password is required"})
@@ -64,11 +63,7 @@ const createAdminAccountZodSchema = z.object({
     os: z.string().optional(),
     browser: z.string().optional(),
     device: z.string().optional(),
-   
-    
-    isVerify: z.boolean().default(true),
-    photo: z.string().optional(),
-    isDeleted: z.boolean().default(false),
+    isVerify: z.boolean().default(true)
   }),
 });
 

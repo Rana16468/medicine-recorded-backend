@@ -5,11 +5,9 @@ import router from "./app/routes";
 import globalErrorHandler from "./app/middlewares/globalErrorHandler";
 import notFound from "./app/middlewares/notFound";
 import cookieParser from "cookie-parser";
-import cron from 'node-cron';
-import autoDeleteAssignment from "./app/utils/autoDeleteAssignment";
+import cron from "node-cron";
 
 const app: Application = express();
-
 
 app.use(
   cors({
@@ -17,26 +15,19 @@ app.use(
       "http://localhost:8080",
       "http://localhost:5173",
       "http://localhost:3000",
-      "https://review-system-frontend-inky.vercel.app"
+      "https://review-system-frontend-inky.vercel.app",
     ],
-    credentials: true, 
-  })
+    credentials: true,
+  }),
 );
 
-
-app.use(express.json());
+app.use(express.json({ limit: "50mb" }));
 app.use(cookieParser());
-
 
 app.use("/api/v1", router);
 
 app.get("/", (req: Request, res: Response) => {
   res.send(`Server Running on port ${config.port}`);
-});
-
-cron.schedule('0 0 * * *', async () => {
-  console.log('Running cron job to delete expired assignments...');
-  await autoDeleteAssignment();
 });
 
 app.use(globalErrorHandler);
@@ -45,14 +36,14 @@ app.use(notFound);
 
 export default app;
 
-//docker build command 
+//docker build command
 /* 
 1. docker-compose down
 2. docker-compose up --build -d
 3. docker-compose logs -f backend
 */
 
-// radis 
+// radis
 
 /* docker stop ts_express_redis
 docker start ts_express_redis */

@@ -16,7 +16,7 @@ router.post('/create-user',
     UserController.createUser
 );
 router.post('/create-admin-account',
-    auth(Role.ADMIN),
+    // auth(Role.ADMIN),
     validationRequest(UserValidation.createAdminAccountZodSchema),
     UserController.createAccount
 );

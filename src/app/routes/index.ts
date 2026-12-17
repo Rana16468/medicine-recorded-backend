@@ -1,35 +1,45 @@
 import express from "express";
-import { TestRoutes } from "../modules/testModule/test.route";
+
 import UserRoutes from "../modules/user/user.route";
 import AuthRoutes from "../modules/auth/auth.route";
-import AssigmentRouter from "../modules/assignment/assignment.route";
-import submissionRouter from "../modules/submission/submission.route";
-
+import AllopathicMedicineRoutes from "../modules/allopathic_medicine/allopathic_medicine.route";
+import AyurvedicMedicineRoutes from "../modules/ayurvedic_medicine/ayurvedic_medicine.route";
+import HerbalMedicineRoutes from "../modules/herbal_medicine/herbal_medicine.route";
+import HomeopathicAndBiochemicMedicineRoutes from "../modules/homeopathic_and_biochemic/homeopathic_and_biochemic.route";
+import UnaniMedicineRoutes from "../modules/unani_medicine/unani_medicine.route";
 
 const router = express.Router();
 
 const moduleRoutes = [
   {
-    path: "/test",
-    route: TestRoutes,
-  },
-  {
     path: "/user",
-    route: UserRoutes
+    route: UserRoutes,
   },
   {
     path: "/auth",
-    route: AuthRoutes
+    route: AuthRoutes,
   },
   {
-    path: "/assigment",
-    route: AssigmentRouter
+    path: "/allopathic-medicine",
+    route: AllopathicMedicineRoutes,
   },
   {
-    path: "/submission",
-    route: submissionRouter
-  }
-]
+    path: "/ayurvedic-medicine",
+    route: AyurvedicMedicineRoutes,
+  },
+  {
+    path: "/herbal-medicine",
+    route: HerbalMedicineRoutes,
+  },
+  {
+    path: "/homeopathic-and-biochemic",
+    route: HomeopathicAndBiochemicMedicineRoutes,
+  },
+  {
+    path: "/unani-medicine",
+    route: UnaniMedicineRoutes,
+  },
+];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
 
