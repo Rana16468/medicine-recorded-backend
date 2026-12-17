@@ -2,13 +2,12 @@ export type QueryParams = Record<string, unknown>;
 
 export interface BuiltQuery {
   where: Record<string, any>; // unknown এর জায়গায় any দিন
-  orderBy: Record<string, 'asc' | 'desc'>;
+  orderBy: Record<string, "asc" | "desc">;
   skip: number;
   take: number;
   page: number;
   limit: number;
 }
-
 
 export class QueryBuilder {
   private query: QueryParams;
@@ -19,10 +18,13 @@ export class QueryBuilder {
   }
 
   search(fields: string[]) {
-    const term = this.query.searchTerm as string | undefined;
+    const term =
+      typeof this.query.searchTerm === "string"
+        ? this.query.searchTerm.trim()
+        : "";
     if (term && fields.length) {
       this.where.OR = fields.map((f) => ({
-        [f]: { contains: term, mode: 'insensitive' },
+        [f]: { contains: term, mode: "insensitive" },
       }));
     }
     return this;
@@ -31,7 +33,12 @@ export class QueryBuilder {
   filter(allowed: string[]) {
     for (const key of allowed) {
       const value = this.query[key];
-      if (value !== undefined && value !== '' && value !== null) {
+      if (
+        (typeof value === "string" ||
+          typeof value === "number" ||
+          typeof value === "boolean") &&
+        value !== ""
+      ) {
         this.where[key] = value;
       }
     }
@@ -43,11 +50,20 @@ export class QueryBuilder {
     return this;
   }
 
-  build(defaultSort = 'createdAt'): BuiltQuery {
-    const page = Math.max(1, Number(this.query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(this.query.limit ?? 10)));
-    const sortBy = (this.query.sortBy as string) || defaultSort;
-    const sortOrder = (this.query.sortOrder as 'asc' | 'desc') === 'asc' ? 'asc' : 'desc';
+  build(
+    defaultSort = "createdAt",
+    allowedSortFields?: readonly string[],
+  ): BuiltQuery {
+    const page = this.toPositiveInteger(this.query.page, 1);
+    const limit = Math.min(100, this.toPositiveInteger(this.query.limit, 10));
+    const requestedSortBy =
+      typeof this.query.sortBy === "string" ? this.query.sortBy : defaultSort;
+    const sortBy =
+      !allowedSortFields || allowedSortFields.includes(requestedSortBy)
+        ? requestedSortBy
+        : defaultSort;
+    const sortOrder =
+      (this.query.sortOrder as "asc" | "desc") === "asc" ? "asc" : "desc";
 
     return {
       where: this.where,
@@ -58,6 +74,13 @@ export class QueryBuilder {
       limit,
     };
   }
+
+  private toPositiveInteger(value: unknown, fallback: number): number {
+    const parsed = typeof value === "string" ? Number(value) : Number(value);
+    return Number.isFinite(parsed) && parsed > 0
+      ? Math.floor(parsed)
+      : fallback;
+  }
 }
 
 export const meta = (total: number, q: BuiltQuery) => ({
@@ -66,5 +89,3 @@ export const meta = (total: number, q: BuiltQuery) => ({
   total,
   totalPage: Math.ceil(total / q.limit),
 });
-
-

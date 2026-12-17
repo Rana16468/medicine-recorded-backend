@@ -20,14 +20,6 @@ enum Status {
   BLOCKED
 }
 
-// সাবমিশনের স্ট্যাটাস
-enum SubmissionStatus {
-  PENDING
-  SUBMITTED
-  REVIEWED
-  REJECTED
-}
-
 model User {
   id        String   @id @default(uuid())
   name      String
@@ -39,58 +31,99 @@ model User {
   browser   String?
   device    String?
   isVerify  Boolean  @default(false)
-  photo     String? 
+  photo     String?
   isDeleted Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  assignments Assignment[]
-  submissions Submission[]
-
-  @@index([email, status, role, isDeleted, os])
+  @@index([email, status, role, isDeleted, os, browser, device])
   @@map("users")
 }
 
-model Assignment {
-  id          String   @id @default(uuid())
-  batch       String   @db.VarChar(255)
-  deadline    DateTime
-  description String   @db.VarChar(5000)
-  title       String   @db.VarChar(255)
+model AllopathicMedicine {
+  id             Int      @id @default(autoincrement())
+  pharmaceutical String   @map("name_of_the_pharmaceutical")
+  brandName      String   @map("brand_name")
+  genericName    String?  @map("generic_name")
+  strength       String?
+  dosageForm     String?  @map("dosage_description")
+  retailPriceTk  String?  @map("retail_price_tk")
+  isDeleted      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  submissions Submission[]
-
-  isDeleted Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([userId, title, isDeleted])
-  @@map("assignmentsts")
+  @@index([brandName])
+  @@index([genericName])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("allopathic_medicine")
 }
 
-model Submission {
-  id           String     @id @default(uuid())
-  assignmentId String
-  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+model AyurvedicMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
-  studentId String
-  student   User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("ayurvedic_medicine")
+}
 
-  description String? @db.VarChar(5000)
-  notes       String? @db.VarChar(1000)
+model HerbalMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
-  feedback String?          @db.VarChar(2000)
-  marks    Int?
-  status   SubmissionStatus @default(SUBMITTED)
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("herbal_medicine")
+}
 
-  isDeleted Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+model HomeopathicAndBiochemicMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
 
-  @@unique([assignmentId, studentId])
-  @@index([studentId, assignmentId, isDeleted])
-  @@map("submissions")
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("homeopathic_and_biochemic")
+}
+
+
+model UnaniMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("unani_medicine")
 }
