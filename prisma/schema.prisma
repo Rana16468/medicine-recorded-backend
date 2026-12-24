@@ -110,7 +110,6 @@ model HomeopathicAndBiochemicMedicine {
   @@map("homeopathic_and_biochemic")
 }
 
-
 model UnaniMedicine {
   id                     Int      @id @default(autoincrement())
   pharmaceutical         String   @map("name_of_the_pharmaceutical")
@@ -126,4 +125,57 @@ model UnaniMedicine {
   @@index([pharmaceutical])
   @@index([isDeleted])
   @@map("unani_medicine")
+}
+
+enum PriceBasis {
+  dghs_fixed
+  estimate
+
+  @@map("price_basis")
+}
+
+model Category {
+  id        Int              @id @default(autoincrement())
+  name      String           @unique
+  isDeleted Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  tests     DiagnosticTest[]
+
+  @@index([isDeleted])
+  @@index([name])
+  @@map("categories")
+}
+
+model DiagnosticTest {
+  id         Int      @id @default(autoincrement())
+  nameEn     String   @unique @map("name_en")
+  nameBn     String   @map("name_bn")
+  categoryId Int      @map("category_id")
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  sampleOrModality         String      @map("sample_or_modality")
+  fastingRequired          Boolean     @default(false) @map("fasting_required")
+  descriptionEn            String      @map("description_en")
+  descriptionBn            String      @map("description_bn")
+  commonlyDoneInBangladesh Boolean     @default(true) @map("commonly_done_in_bangladesh")
+  govtHospitalPriceBdt     Int?        @map("govt_hospital_price_bdt")
+  dghsFixedPricePrivateBdt Int?        @map("dghs_fixed_price_private_bdt")
+  dghsPriceMinBdt          Int?        @map("dghs_price_min_bdt")
+  dghsPriceMaxBdt          Int?        @map("dghs_price_max_bdt")
+  approxPrivatePriceBdt    Int?        @map("approx_private_price_bdt")
+  priceBasis               PriceBasis? @map("price_basis")
+  priceNote                String?     @map("price_note")
+  isDeleted                Boolean     @default(false)
+  createdAt                DateTime    @default(now()) @map("created_at")
+  updatedAt                DateTime    @updatedAt @map("updated_at")
+
+  @@index([nameBn])
+  @@index([categoryId])
+  @@index([commonlyDoneInBangladesh])
+  @@index([priceBasis])
+  @@index([isDeleted])
+  @@index([isDeleted, categoryId])
+  @@index([isDeleted, commonlyDoneInBangladesh])
+  @@map("diagnostic_tests")
 }

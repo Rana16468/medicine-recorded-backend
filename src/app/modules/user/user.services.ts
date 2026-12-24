@@ -44,7 +44,7 @@ const createUserIntoDb = async (
                 );
             }
 
-           
+
             if (payload.role && existingUser.role !== payload.role) {
                 throw new AppError(
                     httpStatus.BAD_REQUEST,
@@ -52,14 +52,14 @@ const createUserIntoDb = async (
                 );
             }
 
-           
+
             const updatedUser = await tx.user.update({
                 where: { id: existingUser.id },
                 data: {
                     os: payload.os,
                     browser: payload.browser,
                     device: payload.device,
-                    photo: payload.photo ?? undefined, 
+                    photo: payload.photo ?? undefined,
                 },
                 select: {
                     id: true,
@@ -71,7 +71,7 @@ const createUserIntoDb = async (
             return { user: updatedUser, created: false };
         }
 
-       
+
         if (!payload.role) {
             throw new AppError(
                 httpStatus.BAD_REQUEST,
@@ -91,7 +91,7 @@ const createUserIntoDb = async (
                 name: payload.name,
                 role: payload.role,
                 email: payload.email,
-                photo: payload.photo, 
+                photo: payload.photo,
                 os: payload.os,
                 browser: payload.browser,
                 device: payload.device,
@@ -129,106 +129,127 @@ const createUserIntoDb = async (
     return { accessToken, refreshToken };
 };
 
-const createAccountIntoDb = async (payload: User) => {
-
-
-    
-    if (!payload.email) {
-        throw new AppError(
-            httpStatus.BAD_REQUEST,
-            'Either email or phone is required to create an account'
-        );
-    }
-
-   
-    const existingUser = await prisma.user.findFirst({
-        where: {
-            OR: [
-                ...(payload.email ? [{ email: payload.email }] : []),
-                ...(payload.role ? [{ role: payload.role }] : []),
-            ],
-        },
-        select: { id: true, status: true, isDeleted: true, email: true },
-    });
-
-    if (existingUser?.isDeleted) {
-        throw new AppError(
-            httpStatus.FORBIDDEN,
-            'This account has been deleted. Please contact support.'
-        );
-    }
-
-    if (existingUser?.status === Status.BLOCKED) {
-        throw new AppError(
-            httpStatus.FORBIDDEN,
-            'Your account has been blocked. You cannot sign in.'
-        );
-    }
-
-
-    if (!config.jwt_access_secret || !config.jwt_refresh_secret) {
-        throw new AppError(
-            httpStatus.INTERNAL_SERVER_ERROR,
-            'JWT Secret keys are not defined in the configuration'
-        );
-    }
-
-    const hashedPassword = payload.password
-        ? await bcrypt.hash(payload.password, Number(config.bcrypt_salt_rounds) || 10)
-        : undefined;
-
-
-    const userData = {
-        ...payload,
-        ...(hashedPassword && { password: hashedPassword }),
-        role: payload.role || Role.ADMIN, // Default fallback role
-        status: Status.ACTIVE,
-
-        isVerify: true,
-    };
-
-    let user;
-
-
-    if (existingUser) {
-        user = await prisma.user.update({
-            where: { id: existingUser.id },
-            data: userData,
-        });
-    } else {
-        user = await prisma.user.create({
-            data: userData,
-        });
-    }
-
-
-
-    const jwtPayload = {
-        id: user.id,
-        role: user.role,
-        email: user.email,
-
-    };
-
-    
-    const accessToken = jwtHelpers.generateToken(
-        jwtPayload as TJwtPayload,
-        config.jwt_access_secret as string,
-        config.expires_in as string
-    );
-
-    const refreshToken = jwtHelpers.generateToken(
-        jwtPayload as TJwtPayload,
-        config.jwt_refresh_secret as string,
-        config.refresh_expires_in as string
-    );
-
-    return {
-        accessToken,
-        refreshToken
-    };
+type TTokenPayload = {
+    id: string;
+    role: Role;
+    email?: string;
 };
 
+type TCreateAccountPayload = Partial<
+    Omit<User, 'id' | 'createdAt' | 'updatedAt'>
+> & {
+    name: string;
+    email: string;
+    phone?: string;
+};
+
+const createAccountIntoDb = async (payload: TCreateAccountPayload) => {
+    try {
+
+        const normalizedEmail = payload.email?.trim();
+
+        if (!normalizedEmail) {
+            throw new AppError(
+                httpStatus.BAD_REQUEST,
+                'Email is required to create an account'
+            );
+        }
+
+        const existingUser = await prisma.user.findFirst({
+            where: { email: normalizedEmail },
+            select: {
+                id: true,
+                status: true,
+                isDeleted: true,
+                email: true,
+                role: true,
+            },
+        });
+
+        if (existingUser?.isDeleted) {
+            throw new AppError(
+                httpStatus.FORBIDDEN,
+                'This account has been deleted. Please contact support.'
+            );
+        }
+
+        if (existingUser?.status === Status.BLOCKED) {
+            throw new AppError(
+                httpStatus.FORBIDDEN,
+                'Your account has been blocked. You cannot sign in.'
+            );
+        }
+
+        if (!config.jwt_access_secret || !config.jwt_refresh_secret) {
+            throw new AppError(
+                httpStatus.INTERNAL_SERVER_ERROR,
+                'JWT Secret keys are not defined in the configuration'
+            );
+        }
+
+        const saltRounds = Number(config.bcrypt_salt_rounds) || 10;
+        const hashedPassword = payload.password
+            ? await bcrypt.hash(payload.password, saltRounds)
+            : undefined;
+
+        // Strip non-Prisma or Prisma-managed fields before writing
+        const {
+            phone: _phone,
+            password: _password,
+            email: _email,
+            role: _role,
+            status: _status,
+            isVerify: _isVerify,
+            ...restPayload
+        } = payload;
+
+        const userData = {
+            ...restPayload,
+            name: payload.name.trim(),
+            email: normalizedEmail,
+            ...(hashedPassword && { password: hashedPassword }),
+            role: payload.role ?? Role.ADMIN,
+            status: Status.ACTIVE,
+            isVerify: payload.isVerify ?? true,
+        };
+
+        const user = existingUser
+            ? await prisma.user.update({
+                where: { id: existingUser.id },
+                data: userData,
+            })
+            : await prisma.user.create({
+                data: userData,
+            });
+
+        const jwtPayload: TTokenPayload = {
+            id: user.id,
+            role: user.role,
+            email: user.email ?? undefined,
+        };
+
+        const accessToken = jwtHelpers.generateToken(
+            jwtPayload,
+            config.jwt_access_secret as string,
+            config.expires_in as string
+        );
+
+        const refreshToken = jwtHelpers.generateToken(
+            jwtPayload,
+            config.jwt_refresh_secret as string,
+            config.refresh_expires_in as string
+        );
+
+        return {
+            accessToken,
+            refreshToken,
+        };
+
+    }
+    catch (error) {
+        throw catchError(error);
+    }
+};
 
 
 
@@ -239,7 +260,6 @@ const avaterIntoDb = async (userId: string) => {
             select: {
                 id: true,
                 email: true,
-
                 name: true,
 
             }
@@ -253,26 +273,26 @@ const avaterIntoDb = async (userId: string) => {
     }
 };
 
-const createGoogleAuthIntoDb=async(payload:User)=>{
+const createGoogleAuthIntoDb = async (payload: User) => {
 
-    try{
+    try {
 
-        const result= await prisma.$transaction(async(tx)=>{
+        const result = await prisma.$transaction(async (tx) => {
 
-             const isExistUser= await tx.user.findFirst({
-                where:{
-                    email:payload.email
+            const isExistUser = await tx.user.findFirst({
+                where: {
+                    email: payload.email
                 }
-             });
+            });
 
-             if(isExistUser){
+            if (isExistUser) {
                 return "this account alredy exist"
-             }
-             const create=await prisma.user.create({
-                data:payload
-             });
+            }
+            const create = await prisma.user.create({
+                data: payload
+            });
 
-             return {create}
+            return { create }
 
 
         });

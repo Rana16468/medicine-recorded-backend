@@ -2,11 +2,14 @@ import express from "express";
 import validationRequest from "../../middlewares/validationRequest";
 import HomeopathicAndBiochemicMedicineController from "./homeopathic_and_biochemic.controller";
 import HomeopathicAndBiochemicMedicineValidation from "./homeopathic_and_biochemic.validation";
+import auth from "../../middlewares/auth";
+import { Role } from "@prisma/client";
 
 const router = express.Router();
 
 router.post(
   "/",
+    auth(Role.ADMIN),
   validationRequest(
     HomeopathicAndBiochemicMedicineValidation.createHomeopathicAndBiochemicMedicineZodSchema,
   ),
@@ -28,6 +31,7 @@ router.get(
 
 router.patch(
   "/:id",
+  auth(Role.ADMIN),
   validationRequest(
     HomeopathicAndBiochemicMedicineValidation.updateHomeopathicAndBiochemicMedicineZodSchema,
   ),
@@ -36,6 +40,7 @@ router.patch(
 
 router.delete(
   "/:id",
+    auth(Role.ADMIN),
   validationRequest(
     HomeopathicAndBiochemicMedicineValidation.deleteHomeopathicAndBiochemicMedicineZodSchema,
   ),

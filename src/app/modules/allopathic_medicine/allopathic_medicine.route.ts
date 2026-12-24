@@ -2,11 +2,14 @@ import express from "express";
 import validationRequest from "../../middlewares/validationRequest";
 import AllopathicMedicineController from "./allopathic_medicine.controller";
 import AllopathicMedicineValidation from "./allopathic_medicine.validation";
+import auth from "../../middlewares/auth";
+import { Role } from "@prisma/client";
 
 const router = express.Router();
 
 router.post(
   "/",
+  auth(Role.ADMIN),
   validationRequest(
     AllopathicMedicineValidation.createAllopathicMedicineZodSchema,
   ),
@@ -25,6 +28,7 @@ router.get(
 
 router.patch(
   "/:id",
+  auth(Role.ADMIN),
   validationRequest(
     AllopathicMedicineValidation.updateAllopathicMedicineZodSchema,
   ),
@@ -33,6 +37,7 @@ router.patch(
 
 router.delete(
   "/:id",
+  auth(Role.ADMIN),
   validationRequest(
     AllopathicMedicineValidation.deleteAllopathicMedicineZodSchema,
   ),

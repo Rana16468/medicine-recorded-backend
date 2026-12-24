@@ -7,6 +7,7 @@ import AyurvedicMedicineRoutes from "../modules/ayurvedic_medicine/ayurvedic_med
 import HerbalMedicineRoutes from "../modules/herbal_medicine/herbal_medicine.route";
 import HomeopathicAndBiochemicMedicineRoutes from "../modules/homeopathic_and_biochemic/homeopathic_and_biochemic.route";
 import UnaniMedicineRoutes from "../modules/unani_medicine/unani_medicine.route";
+import DiagnosticTestRoutes from "../modules/diagnostic_test/diagnostic_test.route";
 
 const router = express.Router();
 
@@ -38,6 +39,10 @@ const moduleRoutes = [
   {
     path: "/unani-medicine",
     route: UnaniMedicineRoutes,
+  },
+  {
+    path: "/diagnostic-test",
+    route: DiagnosticTestRoutes,
   },
 ];
 

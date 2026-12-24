@@ -40,20 +40,27 @@ const createAdminAccountZodSchema = z.object({
       .string({
         error: 'Name is required',
       })
+      .trim()
       .min(1, 'Name cannot be empty'),
 
     phone: z
       .string({
         error: 'Phone number is required',
-      }),
+      })
+      .trim()
+      .min(1, 'Phone number cannot be empty'),
 
     password: z
-      .string({error:"Password is required"})
+      .string({
+        error: 'Password is required',
+      })
       .min(6, 'Password must be at least 6 characters'),
-      
 
     email: z
-      .string({error:"Email is required"})
+      .string({
+        error: 'Email is required',
+      })
+      .trim()
       .email('Invalid email address')
       .or(z.literal('')),
 
@@ -63,7 +70,7 @@ const createAdminAccountZodSchema = z.object({
     os: z.string().optional(),
     browser: z.string().optional(),
     device: z.string().optional(),
-    isVerify: z.boolean().default(true)
+    isVerify: z.boolean().default(true).optional(),
   }),
 });
 
