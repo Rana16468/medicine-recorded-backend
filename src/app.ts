@@ -37,7 +37,6 @@ app.use(
 app.use(express.json({ limit: "50mb" }));
 app.use(cookieParser());
 
-
 app.use("/api/v1", router);
 
 app.get("/", (req: Request, res: Response) => {
