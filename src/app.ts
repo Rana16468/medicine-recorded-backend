@@ -14,12 +14,10 @@ app.use(
   cors((req, callback) => {
     const origin = req.headers.origin;
     const configuredOrigins = new Set([
-      "http://localhost:8080",
-      "http://localhost:5173",
       "http://localhost:3000",
       "http://localhost:3001",
-      "https://medicine-scanner-black.vercel.app"
-      
+      "https://rogiyasi.vercel.app"
+
     ].filter((value): value is string => Boolean(value)));
     const isPublicPrescription =
       req.originalUrl.startsWith(
@@ -51,7 +49,7 @@ app.use(notFound);
 export default app;
 
 //docker build command
-/* 
+/*
 1. docker-compose down
 2. docker-compose up --build -d
 3. docker-compose logs -f backend
