@@ -18,6 +18,7 @@ app.use(
       "http://localhost:5173",
       "http://localhost:3000",
       "http://localhost:3001",
+      "https://medicine-scanner-black.vercel.app"
       
     ].filter((value): value is string => Boolean(value)));
     const isPublicPrescription =
