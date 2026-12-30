@@ -362,3 +362,55 @@ model RxUnmatchedTest {
   @@index([prescriptionId])
   @@map("rx_unmatched_tests")
 }
+
+model HerbalMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("herbal_medicine")
+}
+
+model HomeopathicAndBiochemicMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("homeopathic_and_biochemic")
+}
+
+
+model UnaniMedicine {
+  id                     Int      @id @default(autoincrement())
+  pharmaceutical         String   @map("name_of_the_pharmaceutical")
+  brandName              String   @map("brand_name")
+  dosageForm             String?  @map("dosage_description")
+  genericNameAndStrength String?  @map("generic_name_and_strength")
+  isDeleted              Boolean  @default(false)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([brandName])
+  @@index([genericNameAndStrength])
+  @@index([pharmaceutical])
+  @@index([isDeleted])
+  @@map("unani_medicine")
+}
