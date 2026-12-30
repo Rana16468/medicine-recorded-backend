@@ -10,8 +10,7 @@ datasource db {
 
 // রোল ভিত্তিক ইউজার ম্যানেজমেন্ট
 enum Role {
-  MENTOR
-  STUDENT
+  DOCTOR
   ADMIN
 }
 
@@ -22,35 +21,64 @@ enum Status {
 
 model User {
   id        String   @id @default(uuid())
-  name      String
-  email     String?  @unique
-  password  String?
+  name      String   @db.VarChar(120)
+  email     String?  @unique @db.VarChar(160)
+  password  String?  @db.VarChar(255)
   status    Status   @default(ACTIVE)
-  role      Role     @default(STUDENT)
+  role      Role     @default(DOCTOR)
   os        String?
   browser   String?
   device    String?
   isVerify  Boolean  @default(false)
-  photo     String?
+  photo     String?  @db.VarChar(250)
   isDeleted Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([email, status, role, isDeleted, os, browser, device])
+  doctorInfo    DoctorInformations?
+  prescriptions Prescription[]
+
+  @@index([email, status, role, isDeleted])
+  @@index([role, isDeleted])
   @@map("users")
 }
 
+model DoctorInformations {
+  id           Int      @id @default(autoincrement())
+  cPhoneNumber String   @map("c_phone_number") @db.VarChar(20)
+  cAddress     String   @map("c_address") @db.VarChar(300)
+  degrees      String   @db.VarChar(160)
+  specialty    String?  @db.VarChar(120)
+  hospitalName String?  @map("hospital_name") @db.VarChar(200)
+  bmdcRegNo    String   @unique @map("bmdc_reg_no") @db.VarChar(24)
+  latitude     Decimal? @db.Decimal(9, 6)
+  longitude    Decimal? @db.Decimal(9, 6)
+
+  userId String @unique @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  isDeleted Boolean  @default(false) @map("is_deleted")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([specialty])
+  @@index([isDeleted])
+  @@index([degrees])
+  @@map("doctor_informations")
+}
+
 model AllopathicMedicine {
-  id             Int      @id @default(autoincrement())
-  pharmaceutical String   @map("name_of_the_pharmaceutical")
-  brandName      String   @map("brand_name")
-  genericName    String?  @map("generic_name")
+  id             Int            @id @default(autoincrement())
+  pharmaceutical String         @map("name_of_the_pharmaceutical")
+  brandName      String         @map("brand_name")
+  genericName    String?        @map("generic_name")
   strength       String?
-  dosageForm     String?  @map("dosage_description")
-  retailPriceTk  String?  @map("retail_price_tk")
-  isDeleted      Boolean  @default(false)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  dosageForm     String?        @map("dosage_description")
+  retailPriceTk  String?        @map("retail_price_tk")
+  isDeleted      Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  rxAllopathics  RxAllopathic[]
 
   @@index([brandName])
   @@index([genericName])
@@ -60,14 +88,15 @@ model AllopathicMedicine {
 }
 
 model AyurvedicMedicine {
-  id                     Int      @id @default(autoincrement())
-  pharmaceutical         String   @map("name_of_the_pharmaceutical")
-  brandName              String   @map("brand_name")
-  dosageForm             String?  @map("dosage_description")
-  genericNameAndStrength String?  @map("generic_name_and_strength")
-  isDeleted              Boolean  @default(false)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                     Int           @id @default(autoincrement())
+  pharmaceutical         String        @map("name_of_the_pharmaceutical")
+  brandName              String        @map("brand_name")
+  dosageForm             String?       @map("dosage_description")
+  genericNameAndStrength String?       @map("generic_name_and_strength")
+  isDeleted              Boolean       @default(false)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  rxAyurvedics           RxAyurvedic[]
 
   @@index([brandName])
   @@index([genericNameAndStrength])
@@ -77,14 +106,15 @@ model AyurvedicMedicine {
 }
 
 model HerbalMedicine {
-  id                     Int      @id @default(autoincrement())
-  pharmaceutical         String   @map("name_of_the_pharmaceutical")
-  brandName              String   @map("brand_name")
-  dosageForm             String?  @map("dosage_description")
-  genericNameAndStrength String?  @map("generic_name_and_strength")
-  isDeleted              Boolean  @default(false)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                     Int        @id @default(autoincrement())
+  pharmaceutical         String     @map("name_of_the_pharmaceutical")
+  brandName              String     @map("brand_name")
+  dosageForm             String?    @map("dosage_description")
+  genericNameAndStrength String?    @map("generic_name_and_strength")
+  isDeleted              Boolean    @default(false)
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+  rxHerbals              RxHerbal[]
 
   @@index([brandName])
   @@index([genericNameAndStrength])
@@ -94,14 +124,15 @@ model HerbalMedicine {
 }
 
 model HomeopathicAndBiochemicMedicine {
-  id                     Int      @id @default(autoincrement())
-  pharmaceutical         String   @map("name_of_the_pharmaceutical")
-  brandName              String   @map("brand_name")
-  dosageForm             String?  @map("dosage_description")
-  genericNameAndStrength String?  @map("generic_name_and_strength")
-  isDeleted              Boolean  @default(false)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                     Int       @id @default(autoincrement())
+  pharmaceutical         String    @map("name_of_the_pharmaceutical")
+  brandName              String    @map("brand_name")
+  dosageForm             String?   @map("dosage_description")
+  genericNameAndStrength String?   @map("generic_name_and_strength")
+  isDeleted              Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  rxHomeos               RxHomeo[]
 
   @@index([brandName])
   @@index([genericNameAndStrength])
@@ -111,14 +142,15 @@ model HomeopathicAndBiochemicMedicine {
 }
 
 model UnaniMedicine {
-  id                     Int      @id @default(autoincrement())
-  pharmaceutical         String   @map("name_of_the_pharmaceutical")
-  brandName              String   @map("brand_name")
-  dosageForm             String?  @map("dosage_description")
-  genericNameAndStrength String?  @map("generic_name_and_strength")
-  isDeleted              Boolean  @default(false)
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  id                     Int       @id @default(autoincrement())
+  pharmaceutical         String    @map("name_of_the_pharmaceutical")
+  brandName              String    @map("brand_name")
+  dosageForm             String?   @map("dosage_description")
+  genericNameAndStrength String?   @map("generic_name_and_strength")
+  isDeleted              Boolean   @default(false)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  rxUnanis               RxUnani[]
 
   @@index([brandName])
   @@index([genericNameAndStrength])
@@ -169,6 +201,7 @@ model DiagnosticTest {
   isDeleted                Boolean     @default(false)
   createdAt                DateTime    @default(now()) @map("created_at")
   updatedAt                DateTime    @updatedAt @map("updated_at")
+  rxTests                  RxTest[]
 
   @@index([nameBn])
   @@index([categoryId])
@@ -178,4 +211,154 @@ model DiagnosticTest {
   @@index([isDeleted, categoryId])
   @@index([isDeleted, commonlyDoneInBangladesh])
   @@map("diagnostic_tests")
+}
+
+model Prescription {
+  id            Int      @id @default(autoincrement())
+  publicToken   String?   @unique @default(uuid())
+  pName         String   @db.VarChar(120)
+  pAge          Int
+  phone         String   @db.VarChar(15)
+  clinicalnotes String?
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  allopathic           RxAllopathic[]
+  ayurvedic            RxAyurvedic[]
+  homeo                RxHomeo[]
+  unani                RxUnani[]
+  herbal               RxHerbal[]
+  tests                RxTest[]
+  rxUnmatchedMedicines RxUnmatchedMedicine[]
+  rxUnmatchedTests     RxUnmatchedTest[]
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([pName])
+  @@index([phone])
+  @@index([publicToken])
+  @@map("prescriptions")
+}
+
+model RxAllopathic {
+  id             Int                @id @default(autoincrement())
+  prescriptionId Int                @map("prescription_id")
+  frequency      String?            @db.VarChar(120)
+  mealTiming     String?            @db.VarChar(120)
+  duration       String?            @db.VarChar(120)
+  prescription   Prescription       @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicineId     Int                @map("medicine_id")
+  medicine       AllopathicMedicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, medicineId])
+  @@index([medicineId])
+  @@index([prescriptionId])
+  @@map("rx_allopathic")
+}
+
+model RxAyurvedic {
+  id             Int               @id @default(autoincrement())
+  frequency      String?           @db.VarChar(120)
+  mealTiming     String?           @db.VarChar(120)
+  duration       String?           @db.VarChar(120)
+  prescriptionId Int               @map("prescription_id")
+  prescription   Prescription      @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicineId     Int               @map("medicine_id")
+  medicine       AyurvedicMedicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, medicineId])
+  @@index([medicineId])
+  @@index([prescriptionId])
+  @@map("rx_ayurvedic")
+}
+
+model RxHerbal {
+  id             Int            @id @default(autoincrement())
+  frequency      String?        @db.VarChar(120)
+  mealTiming     String?        @db.VarChar(120)
+  duration       String?        @db.VarChar(120)
+  prescriptionId Int            @map("prescription_id")
+  prescription   Prescription   @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicineId     Int            @map("medicine_id")
+  medicine       HerbalMedicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, medicineId])
+  @@index([medicineId])
+  @@index([prescriptionId])
+  @@map("rx_herbal")
+}
+
+model RxHomeo {
+  id             Int                             @id @default(autoincrement())
+  frequency      String?                         @db.VarChar(120)
+  mealTiming     String?                         @db.VarChar(120)
+  duration       String?                         @db.VarChar(120)
+  prescriptionId Int                             @map("prescription_id")
+  prescription   Prescription                    @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicineId     Int                             @map("medicine_id")
+  medicine       HomeopathicAndBiochemicMedicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, medicineId])
+  @@index([medicineId])
+  @@index([prescriptionId])
+  @@map("rx_homeo")
+}
+
+model RxUnani {
+  id             Int           @id @default(autoincrement())
+  frequency      String?       @db.VarChar(120)
+  mealTiming     String?       @db.VarChar(120)
+  duration       String?       @db.VarChar(120)
+  prescriptionId Int           @map("prescription_id")
+  prescription   Prescription  @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicineId     Int           @map("medicine_id")
+  medicine       UnaniMedicine @relation(fields: [medicineId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, medicineId])
+  @@index([medicineId])
+  @@index([prescriptionId])
+  @@map("rx_unani")
+}
+
+model RxTest {
+  id             Int            @id @default(autoincrement())
+  prescriptionId Int            @map("prescription_id")
+  prescription   Prescription   @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  testId         Int            @map("test_id")
+  test           DiagnosticTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, testId])
+  @@index([testId])
+  @@index([prescriptionId])
+  @@map("rx_tests")
+}
+
+model RxUnmatchedMedicine {
+  id             Int          @id @default(autoincrement())
+  frequency      String?      @db.VarChar(120)
+  mealTiming     String?      @db.VarChar(120)
+  duration       String?      @db.VarChar(120)
+  medicineName   String       @map("medicine_name") @db.VarChar(200)
+  prescriptionId Int          @map("prescription_id")
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, medicineName])
+  @@index([medicineName])
+  @@index([prescriptionId])
+  @@map("rx_unmatched_medicines")
+}
+
+model RxUnmatchedTest {
+  id Int @id @default(autoincrement())
+
+  testName       String       @map("test_name") @db.VarChar(200)
+  prescriptionId Int          @map("prescription_id")
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([prescriptionId, testName])
+  @@index([testName])
+  @@index([prescriptionId])
+  @@map("rx_unmatched_tests")
 }

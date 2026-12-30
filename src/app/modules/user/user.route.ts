@@ -22,8 +22,17 @@ router.post('/create-admin-account',
 );
 
 router.post("/googleauth",
-     validationRequest(UserValidation.createUserZodSchema),
-      UserController.createGoogleAuth)
+    validationRequest(UserValidation.createUserZodSchema),
+    UserController.createGoogleAuth)
+
+router.get("/find-by-all-user",
+    auth(Role.ADMIN),
+    UserController.findByAllUser);
+
+router.get("/all-medicine-list", UserController.findByAllMedicineCount)
+router.get("/user-growth",   auth(Role.ADMIN),UserController.getUserGrowth)
+
+
 
 
 

@@ -56,10 +56,34 @@ const findBySpecificUserProfile: RequestHandler = catchAsync(async (req, res) =>
   });
 });
 
+const updateDoctorInformation: RequestHandler = catchAsync(async (req, res) => {
+
+  const result = await AuthService.updateDoctorInformationIntoDb(req.body, req.user.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "update  successfully",
+    data: result,
+  });
+});
+
+const findByDoctorInformation: RequestHandler = catchAsync(async (req, res) => {
+
+  const result = await AuthService.findByDoctorInformationIntoDb( req.user.id);
+  sendResponse(res, {
+    success: true,
+    statusCode: httpStatus.OK,
+    message: "find by doctor info  successfully",
+    data: result,
+  });
+})
+
 const AuthController = {
   loginAdminUser,
   changePassword,
   findBySpecificUserProfile,
-  refreshToken
+  refreshToken,
+  updateDoctorInformation,
+  findByDoctorInformation
 };
 export default AuthController;

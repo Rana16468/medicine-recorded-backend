@@ -8,6 +8,7 @@ import HerbalMedicineRoutes from "../modules/herbal_medicine/herbal_medicine.rou
 import HomeopathicAndBiochemicMedicineRoutes from "../modules/homeopathic_and_biochemic/homeopathic_and_biochemic.route";
 import UnaniMedicineRoutes from "../modules/unani_medicine/unani_medicine.route";
 import DiagnosticTestRoutes from "../modules/diagnostic_test/diagnostic_test.route";
+import PrescriptionRouter from "../modules/prescription/prescription.route";
 
 const router = express.Router();
 
@@ -44,6 +45,10 @@ const moduleRoutes = [
     path: "/diagnostic-test",
     route: DiagnosticTestRoutes,
   },
+  {
+    path: '/prescription',
+    route: PrescriptionRouter
+  }
 ];
 
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

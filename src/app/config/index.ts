@@ -14,6 +14,10 @@ export default {
   expires_in: process.env.EXPIRES_IN,
   jwt_refresh_secret: process.env.JWT_REFRESH_SECRET,
   refresh_expires_in: process.env.REFRESH_EXPIRES_IN,
+  frontend_url: process.env.FRONTEND_URL || process.env.CLIENT_URL,
+  allowed_origins: process.env.ALLOWED_ORIGINS?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean) ?? [],
   cloudinary: {
     cloud_name: process.env.CLOUDINARY_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,

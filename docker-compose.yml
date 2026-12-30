@@ -19,7 +19,7 @@ services:
     ports:
       - "5000:5000" # 👈 হোস্ট ও কন্টেইনার দুটোই 5000
     environment:
-      DATABASE_URL: "postgresql://postgres.jkjcfgjoeijmphlrsolj:tAyuxQf3BSfjZHNv@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&statement_cache_size=0&sslmode=require"
+      DATABASE_URL: process.env.DATABASE_URL
       REDIS_HOST: "redis"
       REDIS_PORT: 6379
       REDIS_PASSWORD: "mySecret123"

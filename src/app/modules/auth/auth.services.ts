@@ -1,4 +1,4 @@
-import { Status } from "@prisma/client";
+import { DoctorInformations, Prisma, Status } from "@prisma/client";
 import bcrypt from "bcrypt";
 import httpStatus from "http-status";
 
@@ -10,6 +10,7 @@ import { jwtHelpers } from "../../helper/jwtHelpers";
 import prisma from "../../shared/prisma";
 import { TAuth, TChanagePassword } from "./auth.interface";
 import AppError from "../../errors/AppError";
+import { DOCTOR_SELECT, TUpsertDoctorInfoInput } from "./auth.constant";
 
 type TJwtPayload = {
     id: string;
@@ -96,7 +97,7 @@ const loginAdminAccountIntoDb = async (payload: TAuth) => {
         await prisma.user.update({
             where: { id: user.id },
             data: {
-             
+
                 ...(payload.os && { os: payload.os }),
                 ...(payload.browser && { browser: payload.browser }),
                 ...(payload.device && { device: payload.device }),
@@ -216,10 +217,10 @@ const findBySpecificUserProfileIntoDb = async (userId: string) => {
                 status: true,
                 photo: true,
                 isVerify: true,
-                os:true ,
-                browser:true ,
-                device:true ,
-                createdAt:true
+                os: true,
+                browser: true,
+                device: true,
+                createdAt: true
             }
         });
         if (!user) {
@@ -286,11 +287,121 @@ const refreshTokenIntoDb = async (token: string) => {
     }
 };
 
+
+
+function pickDoctorFields(input: TUpsertDoctorInfoInput) {
+    const updateData: Prisma.DoctorInformationsUncheckedUpdateInput = {};
+
+    if (input.cPhoneNumber !== undefined) updateData.cPhoneNumber = input.cPhoneNumber.trim();
+    if (input.cAddress !== undefined) updateData.cAddress = input.cAddress.trim();
+    if (input.degrees !== undefined) updateData.degrees = input.degrees.trim();
+    if (input.specialty !== undefined) {
+        updateData.specialty = input.specialty ? input.specialty.trim() : null;
+    }
+    if (input.hospitalName !== undefined) {
+        updateData.hospitalName = input.hospitalName ? input.hospitalName.trim() : null;
+    }
+    if (input.bmdcRegNo !== undefined) {
+        updateData.bmdcRegNo = input.bmdcRegNo.trim().toUpperCase();
+    }
+    if (input.latitude !== undefined) updateData.latitude = input.latitude;
+    if (input.longitude !== undefined) updateData.longitude = input.longitude;
+
+    return updateData;
+}
+
+const updateDoctorInformationIntoDb = async (
+    payload: TUpsertDoctorInfoInput,
+    userId: string
+) => {
+    try {
+        const trimmedName = payload.name?.trim();
+        const doctorUpdate = pickDoctorFields(payload);
+
+        return await prisma.$transaction(async (tx) => {
+            const userPromise = trimmedName
+                ? tx.user.update({
+                    where: { id: userId },
+                    data: { name: trimmedName },
+                    select: { id: true, name: true },
+                })
+                : Promise.resolve(null);
+
+            const doctorCreate: Prisma.DoctorInformationsUncheckedCreateInput = {
+                userId,
+                cPhoneNumber: (doctorUpdate.cPhoneNumber as string) ?? "",
+                cAddress: (doctorUpdate.cAddress as string) ?? "",
+                degrees: (doctorUpdate.degrees as string) ?? "",
+                bmdcRegNo: (doctorUpdate.bmdcRegNo as string) ?? "",
+                specialty: (doctorUpdate.specialty as string | null) ?? null,
+                hospitalName: (doctorUpdate.hospitalName as string | null) ?? null,
+                latitude: (doctorUpdate.latitude as Prisma.Decimal | null) ?? null,
+                longitude: (doctorUpdate.longitude as Prisma.Decimal | null) ?? null,
+            };
+
+            const doctorPromise = tx.doctorInformations.upsert({
+                where: { userId },
+                create: doctorCreate,
+                update: doctorUpdate,
+                select: DOCTOR_SELECT,
+            });
+
+
+            const [user, doctorInfo] = await Promise.all([userPromise, doctorPromise]);
+
+            return { status: true, message: "successfully update" };
+        });
+    } catch (error: unknown) {
+        catchError(error, "Failed to save doctor information");
+    }
+};
+
+
+const findByDoctorInformationIntoDb = async (userId: string) => {
+
+    try {
+       
+
+        const result = await prisma.doctorInformations.findFirst({
+            where: {
+                userId
+            },
+            select: {
+                id: true,
+                cPhoneNumber: true,
+                cAddress: true,
+                bmdcRegNo: true,
+                degrees: true,
+                hospitalName: true,
+                specialty: true,
+
+                user: {
+                    select: {
+                        name: true
+                    }
+                }
+
+
+            }
+        });
+
+        return result
+
+    }
+    catch (error) {
+
+        catchError(error, "Failed to save doctor information");
+
+    }
+}
+
 const AuthService = {
     loginAdminAccountIntoDb,
     changePasswordIntoDB,
     findBySpecificUserProfileIntoDb,
-    refreshTokenIntoDb
+    refreshTokenIntoDb,
+    updateDoctorInformationIntoDb,
+    findByDoctorInformationIntoDb
 };
 
 export default AuthService;

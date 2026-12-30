@@ -44,6 +44,42 @@ const createGoogleAuth: RequestHandler = catchAsync(async (req, res) => {
     data: result,
   });
 
+});
+
+const findByAllUser: RequestHandler = catchAsync(async (req, res) => {
+
+  const result = await UserService.findByAllUserIntoDb(req.query);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "find by all user get successfully",
+    data: result,
+  });
+
+
+});
+
+
+const findByAllMedicineCount: RequestHandler = catchAsync(async (req, res) => {
+
+  const result = await UserService.findByAllMedicineCountIntoDb();
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "find by all ",
+    data: result,
+  });
+})
+
+const getUserGrowth: RequestHandler = catchAsync(async (req, res) => {
+
+  const result = await UserService.getUserGrowthIntoDb(req.query);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Ok ",
+    data: result,
+  });
 })
 
 
@@ -52,7 +88,10 @@ const createGoogleAuth: RequestHandler = catchAsync(async (req, res) => {
 const UserController = {
   createUser,
   createAccount,
-  createGoogleAuth
+  createGoogleAuth,
+  findByAllUser,
+  findByAllMedicineCount,
+  getUserGrowth
 
 };
 export default UserController;

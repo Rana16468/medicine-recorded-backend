@@ -22,7 +22,7 @@ const createUserZodSchema = z.object({
       .or(z.literal('')),
 
     status: z.nativeEnum(Status).default(Status.ACTIVE),
-    role: z.nativeEnum(Role).default(Role.STUDENT),
+    role: z.nativeEnum(Role).default(Role.DOCTOR),
 
     os: z.string().optional(),
     browser: z.string().optional(),
