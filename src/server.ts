@@ -9,7 +9,7 @@ let server: Server;
 
 async function main() {
   try {
-    // Attempt Redis connection
+ 
     await connectRedis();
 
     server = app.listen(Number(config.port), "0.0.0.0", () => {

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 node_modules
 dist
 .env
@@ -8,16 +7,3 @@ temp_auto_push.bat
 temp_interactive_push.bat
 .gitignore
 
-.vercel
-=======
-node_modules
-dist
-/generated/prisma
-branch_structure.json
-temp_auto_push.bat
-temp_interactive_push.bat
-.gitignore
-
-.vercel
-config.bat
->>>>>>> 6ab394a9fb9abf764d38321a619a6526ce3e550c
