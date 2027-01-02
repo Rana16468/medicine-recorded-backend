@@ -160,6 +160,16 @@ const findByQRCodePrescription: RequestHandler = catchAsync(async (req, res) => 
     });
 });
 
+const findByAllPatientInfo: RequestHandler = catchAsync(async (req, res) => {
+    const result = await PrescriptionServices.findByAllPatientInfoIntoDB(req.query)
+    sendResponse(res, {
+        statusCode: status.OK,
+        success: true,
+        message: "Find All Patient Info successfully",
+        data: result,
+    });
+});
+
 
 const PrescriptionController = {
     createNewPrescription,
@@ -173,7 +183,8 @@ const PrescriptionController = {
     deleteRxUnmatchedMedicine,
     getRxUnmatchedTests,
     deleteRxUnmatchedTest,
-    findByQRCodePrescription
+    findByQRCodePrescription,
+    findByAllPatientInfo
 };
 
 export default PrescriptionController

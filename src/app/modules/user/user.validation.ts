@@ -65,7 +65,7 @@ const createAdminAccountZodSchema = z.object({
       .or(z.literal('')),
 
     status: z.nativeEnum(Status).default(Status.ACTIVE),
-    role: z.nativeEnum(Role).default(Role.ADMIN),
+    role: z.enum([Role.ADMIN, Role.HOSPITAL_OWNER]).default(Role.ADMIN),
 
     os: z.string().optional(),
     browser: z.string().optional(),

@@ -12,6 +12,8 @@ datasource db {
 enum Role {
   DOCTOR
   ADMIN
+  HOSPITAL_OWNER
+
 }
 
 enum Status {

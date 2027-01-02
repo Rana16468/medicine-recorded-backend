@@ -1072,6 +1072,91 @@ const findByQRCodePrescriptionIntoDb = async (
 };
 
 
+const findByAllPatientInfoIntoDB = async (query: QueryParams) => {
+    try {
+        const { startDate, endDate, ...otherQuery } = query as QueryParams & {
+            startDate?: string;
+            endDate?: string;
+            searchTerm?: string; 
+        };
+
+        const queryBuilder = new QueryBuilder(otherQuery)
+            .search(["pName", "phone"])
+            .scope({})
+            .build("createdAt", ["createdAt", "pName", "pAge"]);
+
+        const searchTerm = (otherQuery as Record<string, unknown>).searchTerm;
+        const hasSearch = typeof searchTerm === "string" && searchTerm.trim().length > 0;
+
+        if (!hasSearch) {
+            return {
+                meta: meta(0, queryBuilder),
+                data: [],
+            };
+        }
+
+        const where = queryBuilder.where as Prisma.PrescriptionWhereInput;
+
+        if (startDate || endDate) {
+            const createdAt: Prisma.DateTimeFilter = {};
+
+            if (startDate) {
+                const start = new Date(`${startDate}T00:00:00.000Z`);
+
+                if (isNaN(start.getTime())) {
+                    throw new AppError(400, "Invalid startDate format!");
+                }
+
+                createdAt.gte = start;
+            }
+
+            if (endDate) {
+                const end = new Date(`${endDate}T00:00:00.000Z`);
+
+                if (isNaN(end.getTime())) {
+                    throw new AppError(400, "Invalid endDate format!");
+                }
+
+                // Include the entire end date
+                end.setUTCDate(end.getUTCDate() + 1);
+
+                createdAt.lt = end;
+            }
+
+            where.createdAt = createdAt;
+        }
+
+        const [data, total] = await Promise.all([
+            prisma.prescription.findMany({
+                where,
+                orderBy:
+                    queryBuilder.orderBy as Prisma.PrescriptionOrderByWithRelationInput,
+                skip: queryBuilder.skip,
+                take: queryBuilder.take,
+                select: {
+                    id: true,
+                    pName: true,
+                    pAge: true,
+                    phone: true,
+                    publicToken: true,
+                    createdAt: true,
+                    updatedAt: true,
+                },
+            }),
+
+            prisma.prescription.count({ where }),
+        ]);
+
+        return {
+            meta: meta(total, queryBuilder),
+            data,
+        };
+    } catch (error) {
+        throw catchError(error);
+    }
+};
+
+
 
 const PrescriptionServices = {
     createNewPrescriptionIntoDb,
@@ -1085,7 +1170,8 @@ const PrescriptionServices = {
     deleteRxUnmatchedMedicineIntoDb,
     getRxUnmatchedTestsIntoDb,
     deleteRxUnmatchedTestIntoDb,
-    findByQRCodePrescriptionIntoDb
+    findByQRCodePrescriptionIntoDb,
+    findByAllPatientInfoIntoDB
 
 }
 export default PrescriptionServices

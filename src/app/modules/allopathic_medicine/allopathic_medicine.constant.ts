@@ -22,3 +22,4 @@ export const allopathicMedicineSortableFields = [
   "createdAt",
   "updatedAt",
 ] as const;
+

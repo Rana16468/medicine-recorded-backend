@@ -62,6 +62,8 @@ router.delete(
 router.get("/public-token-qr/:publicTokenId", PrescriptionController.findByQRCodePrescription)
 
 
+router.get("/find-all-patient-info", auth(Role.DOCTOR), PrescriptionController.findByAllPatientInfo)
+
 const PrescriptionRouter = router;
 
 export default PrescriptionRouter
